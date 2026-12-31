@@ -1,29 +1,55 @@
 # LTX 动图帧截取小工具（LTX GIF Tool）
 
-从视频中自动挑选精彩帧并批量生成 GIF 的 Windows 桌面小工具：支持拖放/点选视频、实时进度条与日志、可配置输出目录，可选 NudeNet 画面打分辅助选帧。
+**当前版本：v1.1（2026-12-31）**
+
+从视频中自动挑选精彩帧并批量生成 GIF 的 Windows 桌面小工具：支持拖放/点选视频、高潮片段快速识别、候选缩略图墙勾选、手动时间点、并行压制、实时进度条与日志。
 
 > ⚠️ 仅限 18 岁以上成年人使用。请遵守你所在地区的法律法规及目标站点的版规。
 
 ## 功能特性
 
-- **拖放即用**：拖入或点选一个/多个视频文件，批量生成 GIF
-- **两种选帧模式**：均匀抽帧 / 精彩特写选帧（基于画面变化 + 可选 NudeNet 打分）
-- **实时反馈**：后台压制，界面实时显示进度条与 ffmpeg 日志
-- **输出可配**：默认输出到 `<程序目录>\动图\<视频文件名>\1.gif...`，可在界面修改输出根目录
-- **隐藏自检**：`LTX-GIF-Tool.exe --selftest <video>` 可配合 `LTX_GIF_SELFTEST_OUT` 写自检结果
+- **拖放即用**：拖入或点选一个/多个视频文件，批量生成 GIF / 静态帧
+- **三种选帧方式**（开关互斥）
+  - **精彩特写（NudeNet 优先）**：全片并行抽帧打分，top 300 再跑 NudeNet 私密部位检测
+  - **识别高潮片段（音频 + 动作）**：先只听音轨（0.1s 粒度响度/音高变化）1 秒网格打分 → 取间隔 ≥8 秒的 top 30 候选 → 只对候选段做 ±3 秒局部动作 + 画面特写评分（启发式评分，非语义级识别；2 小时片实测约 24 秒）
+  - **都不勾**：全片均匀抽帧
+- **候选缩略图墙（默认开）**：分析完弹出候选窗口（最多 40 个，按分数从高到低，带时间码/排名/高潮分/音频/动作），默认勾前 N 个；可全选/全不选/按分数选前 N/逐个勾选，**点缩略图或卡片文字也能选中/取消**；点「开始生成」才压制，点「取消」不生成
+- **手动时间点**：支持 `12:34`、`1:02:03`、`754.5`、区间 `15:20-15:26`（0.5~30 秒），手填后跳过分析直接生成
+- **GIF 命中点居中**：命中点放在 GIF 前 40%（5 秒 GIF = 命中前 2 秒、后 3 秒）
+- **参数实时生效**：分析中/预览窗口打开期间在主界面改「单张秒数」等参数，确认生成时按最新值执行
+- **并行压制**：GIF 最多 4 并发、超 MB 自动降档（最多 5 档）；静态帧最多 6 并发；精彩特写全片抽帧也并行
+- **输出可配**：默认 `<程序目录>\动图\<视频名>\1.gif...` 与 `<程序目录>\静态帧\<视频名>\fanartN.jpg`，旧文件自动备份到 `_old`
+- **隐藏自检**：`LTX-GIF-Tool.exe --selftest <video>` 可配合 `LTX_GIF_SELFTEST_OUT` 等环境变量写自检结果
+
+## v1.1 更新摘要
+
+1. 高潮片段识别大幅提速：全片 20 分钟级 → 约 24 秒（MSFH-041.mp4，约 2 小时 14 分）
+2. 新增候选缩略图墙，先看缩略图再选要生成的片段
+3. 新增手动时间点 / 区间输入
+4. GIF 命中点居中截取（前 40%）
+5. 修复单张秒数不生效，参数实时同步
+6. GIF / 静态帧 / 抽帧并行化
+7. 版本号：界面标题 v1.1，exe ProductVersion 1.1.0.0，`VERSION.txt` = 1.1.0
+
+完整更新说明见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 目录结构
 
 ```
 .
-├── gif-tool.py          # 主程序（tkinter + tkinterdnd2，GUI / 进度条 / 日志）
-├── closeup.py           # 精彩特写选帧（含 NudeNet 私密部位打分 + 进度回调）
-├── nude_runner.py       # NudeNet 检测脚本（给独立 vision-venv 的 python 用）
-├── extract-gifs.ps1     # GIF 压制脚本（纯 ASCII，ffmpeg palettegen/paletteuse）
-├── make-gif-icon.py     # 图标生成脚本
-├── build.bat            # PyInstaller 一键编译
-├── assets/              # gif-tool.ico / gif-tool.png
-└── requirements.txt
+├── gif-tool.py             # 主程序（tkinter + tkinterdnd2，GUI / 候选预览 / 进度条 / 日志）
+├── closeup.py              # 选帧：精彩特写（NudeNet）、高潮片段（screen_climax 快速粗筛）
+├── gifgen.py               # 生成引擎：并行抽缩略图 / 并行压制 GIF（自动降档）/ 并行导出静态帧 / 手动时间解析
+├── nude_runner.py          # NudeNet 检测脚本（给独立 vision-venv 的 python 用）
+├── extract-gifs.ps1        # 旧版 GIF 压制脚本（v1.1 起仅保留兼容）
+├── make-gif-icon.py        # 图标生成脚本
+├── LTX-GIF-Tool.version.txt # exe 版本信息（PyInstaller VSVersionInfo）
+├── VERSION.txt             # 版本号 1.1.0
+├── build.bat               # PyInstaller 一键编译
+├── assets/                 # gif-tool.ico / gif-tool.png
+├── requirements.txt
+├── CHANGELOG.md
+└── LICENSE
 ```
 
 ## 快速开始
@@ -48,13 +74,18 @@ python gif-tool.py
 build.bat
 ```
 
-产物位于 `dist\LTX-GIF-Tool.exe`。
+产物位于 `dist\LTX-GIF-Tool.exe`（含版本信息 1.1.0.0）。
+
+### 4. 直接下载成品
+
+到本仓库的 **Releases** 页面下载 `LTX-GIF小工具-v1.1-程序版.zip`（内置 ffmpeg/ffprobe 与 vision-venv，解压即用）或 `LTX-GIF小工具-v1.1-源码.zip`。
 
 ## 实现说明
 
 - frozen（PyInstaller onefile）时程序目录取 `dirname(sys.executable)`，而不是 `dirname(__file__)`（后者指向 `_MEI` 临时目录）
 - 输出目录名会做 Windows 非法字符安全化处理
-- 选帧流程：`closeup.py` 计算候选帧 →（可选）`nude_runner.py` 打分 → 取 top K → `extract-gifs.ps1` 压制 GIF
+- 选帧流程：`closeup.py` 计算候选帧 →（可选）`nude_runner.py` 打分 → 候选预览勾选 → `gifgen.py` 并行压制 GIF
+- 缓存：`%TEMP%\ltx_gif_tool_cache\<md5(video|模式|v4)>.json`（只存候选）
 
 ## 免责声明
 
