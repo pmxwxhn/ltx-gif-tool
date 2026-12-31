@@ -78,7 +78,12 @@ build.bat
 
 ### 4. 直接下载成品
 
-到本仓库的 **Releases** 页面下载 `LTX-GIF小工具-v1.1-程序版.zip`（内置 ffmpeg/ffprobe 与 vision-venv，解压即用）或 `LTX-GIF小工具-v1.1-源码.zip`。
+到本仓库的 **Releases** 页面（v1.1）下载：
+
+| 文件 | 说明 |
+|---|---|
+| `LTX-GIF-Tool-v1.1-portable-win64.zip` | 程序版（约 195 MB，内置 ffmpeg/ffprobe 与 vision-venv，解压即用） |
+| `LTX-GIF-Tool-v1.1-source.zip` | 源码包（与本仓库源码一致） |
 
 ## 实现说明
 
