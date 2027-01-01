@@ -1,6 +1,6 @@
 # LTX 动图帧截取小工具（LTX GIF Tool）
 
-**当前版本：v1.1（2026-12-31）**
+**当前版本：v1.1（2026-12-31 发布；2027-01-01 修复重传）**
 
 从视频中自动挑选精彩帧并批量生成 GIF 的 Windows 桌面小工具：支持拖放/点选视频、高潮片段快速识别、候选缩略图墙勾选、手动时间点、并行压制、实时进度条与日志。
 
@@ -38,6 +38,7 @@
 5. 修复单张秒数不生效，参数实时同步
 6. GIF / 静态帧 / 抽帧并行化
 7. 版本号：界面标题 v1.1，exe ProductVersion 1.1.0.0，`VERSION.txt` = 1.1.0
+8. **2027-01-01 修复重传**：程序版去掉写死的本机临时目录路径（不再传 `--runtime-tmpdir`，改用系统 `%TEMP%\_MEIxxxx`），`vision-venv` 改为自带 Python 3.12 运行时的自包含环境，解决别人电脑上打不开 / 精彩特写不可用的问题（版本号仍为 v1.1，程序包同名覆盖）
 
 完整更新说明见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -90,12 +91,16 @@ build.bat
 
 | 文件 | 说明 |
 |---|---|
-| `LTX-GIF-Tool-v1.1-portable-win64.zip` | 程序版（约 195 MB，内置 ffmpeg/ffprobe 与 vision-venv，解压即用） |
+| `LTX-GIF-Tool-v1.1-portable-win64.zip` | 程序版（约 207 MB，2027-01-01 修复重传版；内置 ffmpeg/ffprobe 与自包含 vision-venv，解压即用） |
 | `LTX-GIF-Tool-v1.1-source.zip` | 源码包（与本仓库源码一致） |
+
+> 注意：只有 2027-01-01 之后重新上传的 v1.1 程序版可以在别的电脑上正常运行，旧包请勿再使用（文件名相同，直接覆盖）。
 
 ## 实现说明
 
 - frozen（PyInstaller onefile）时程序目录取 `dirname(sys.executable)`，而不是 `dirname(__file__)`（后者指向 `_MEI` 临时目录）
+- 打包时不要传 `--runtime-tmpdir`（否则会把本机路径写死进 exe，别人电脑解压失败）；默认使用系统 `%TEMP%\_MEIxxxx`
+- 成品包内的 `vision-venv` 是自带 Python 3.12 运行时的自包含环境（真实 `Scripts\python.exe` + `python312.dll` + 标准库 + NudeNet），不依赖创建 venv 时的本机 Python 路径，可整体拷到任意目录 / 盘符
 - 输出目录名会做 Windows 非法字符安全化处理
 - 选帧流程：`closeup.py` 计算候选帧 →（可选）`nude_runner.py` 打分 → 候选预览勾选 → `gifgen.py` 并行压制 GIF
 - 缓存：`%TEMP%\ltx_gif_tool_cache\<md5(video|模式|v4)>.json`（只存候选）
